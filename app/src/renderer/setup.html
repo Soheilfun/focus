@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:"
+		/>
+		<title>فوکوس لاک</title>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body class="setup">
+		<main class="setup-card">
+			<div class="setup-head">
+				<div class="badge">⏱</div>
+				<div>
+					<h1>فوکوس لاک</h1>
+					<p>زمان کار و استراحت را تنظیم کن، بقیه را برنامه انجام می‌دهد.</p>
+				</div>
+			</div>
+
+			<div class="done-note" id="doneNote" hidden>
+				همهٔ دوره‌ها تمام شد — عالی بود! اگر می‌خواهی دوباره شروع کنی، زمان‌ها را ببین و دکمه را بزن.
+			</div>
+
+			<div>
+				<p class="section-label">پیش‌تنظیم‌ها</p>
+				<div class="presets" id="presets"></div>
+			</div>
+
+			<div class="fields">
+				<div class="field" data-field="work">
+					<label for="work">زمان کار (دقیقه)</label>
+					<input id="work" inputmode="numeric" autocomplete="off" />
+				</div>
+				<div class="field" data-field="shortBreak">
+					<label for="shortBreak">استراحت کوتاه (دقیقه)</label>
+					<input id="shortBreak" inputmode="numeric" autocomplete="off" />
+				</div>
+				<div class="field" data-field="longBreak">
+					<label for="longBreak">استراحت بلند (دقیقه)</label>
+					<input id="longBreak" inputmode="numeric" autocomplete="off" />
+				</div>
+				<div class="field" data-field="cycles">
+					<label for="cycles">تعداد دوره‌ها</label>
+					<input id="cycles" inputmode="numeric" autocomplete="off" />
+				</div>
+			</div>
+
+			<p class="error" id="error"></p>
+
+			<button class="primary" id="start">شروع تمرکز</button>
+
+			<p class="footnote" id="footnote">
+				در زمان کار کامپیوتر کاملاً آزاد است و فقط یک کارت کوچک گوشهٔ صفحه می‌ماند.<br />
+				با دکمهٔ ⏸ یا کلید Space می‌توانی زمان کار را موقت متوقف کنی.<br />
+				در زمان استراحت صفحه قفل می‌شود؛ تایپ <code>skip</code> استراحت را رد می‌کند و <code>unlock</code> برنامه را می‌بندد.
+			</p>
+		</main>
+		<script src="digits.js"></script>
+		<script src="setup.js"></script>
+	</body>
+</html>

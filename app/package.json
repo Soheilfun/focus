@@ -1,0 +1,61 @@
+{
+	"name": "focus-lock",
+	"productName": "Focus Lock",
+	"version": "2.0.0",
+	"description": "Focus timer that leaves your computer free while you work and locks the screen during breaks.",
+	"author": "soheil <job@xevora.ir>",
+	"license": "MIT",
+	"main": "src/main/main.js",
+	"scripts": {
+		"start": "electron .",
+		"test": "node --test test",
+		"dist": "electron-builder --win",
+		"dist:mac": "electron-builder --mac",
+		"dist:linux": "electron-builder --linux"
+	},
+	"devDependencies": {
+		"electron": "^33.2.0",
+		"electron-builder": "^25.1.8"
+	},
+	"build": {
+		"appId": "ir.xevora.focuslock",
+		"productName": "Focus Lock",
+		"directories": {
+			"buildResources": "build",
+			"output": "dist"
+		},
+		"files": [
+			"src/**/*",
+			"package.json"
+		],
+		"win": {
+			"icon": "build/icon.ico",
+			"target": [
+				{ "target": "nsis", "arch": ["x64"] },
+				{ "target": "portable", "arch": ["x64"] }
+			]
+		},
+		"nsis": {
+			"oneClick": false,
+			"perMachine": false,
+			"allowToChangeInstallationDirectory": true,
+			"createDesktopShortcut": true,
+			"createStartMenuShortcut": true,
+			"shortcutName": "Focus Lock",
+			"artifactName": "FocusLock-Setup-${version}.${ext}"
+		},
+		"portable": {
+			"artifactName": "FocusLock-${version}-portable.${ext}"
+		},
+		"mac": {
+			"icon": "build/icon.png",
+			"category": "public.app-category.productivity",
+			"target": ["dmg"]
+		},
+		"linux": {
+			"icon": "build/icon.png",
+			"category": "Utility",
+			"target": ["AppImage"]
+		}
+	}
+}
