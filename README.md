@@ -1,96 +1,191 @@
-﻿# Focus Lock 3.0.0
+﻿<div align="center">
 
-A tiny focus timer for Windows. While you work, the computer is completely free.
-When a break starts, the screen is covered and the keyboard shortcuts that would
-let you escape are blocked, so the break actually happens.
+<img src="assets/icon-256.png" width="128" alt="Focus Lock">
 
-**No Electron. No Node.js. No npm. No downloads.** The whole app is plain C#
-(WinForms) compiled by the C# compiler that is already inside Windows, so the
-build takes about two seconds and works offline. The result is a single small
-`FocusLock.exe` (~100 KB).
+# Focus Lock
 
-## Build (2 seconds, offline)
+**The focus timer that makes the break actually happen.**
 
-1. Unzip this folder anywhere, e.g. `C:\FocusLock`.
-2. Double-click **`Build.bat`**.
-3. `FocusLock.exe` appears next to it. Double-click to run.
+While you work, your computer is completely free.<br>
+When the break starts, the screen locks — and stays locked.
 
-Requirement: .NET Framework 4.x, which is part of Windows 10 and 11. If
-`Build.bat` cannot find the compiler, enable ".NET Framework 4.x Advanced
-Services" in "Turn Windows features on or off".
+![Windows](https://img.shields.io/badge/Windows%2010%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)
+![C#](https://img.shields.io/badge/C%23%20WinForms-5E9FE8?style=for-the-badge&logo=csharp&logoColor=white)
+![No Electron](https://img.shields.io/badge/no%20Electron-72BC8F?style=for-the-badge)
+![100 KB](https://img.shields.io/badge/~100%20KB-2783DE?style=for-the-badge)
+![MIT](https://img.shields.io/badge/MIT-9BA6B2?style=for-the-badge)
 
-## Install like a normal app (optional)
+[Quick start](#-quick-start) &nbsp;·&nbsp; [Controls](#-controls) &nbsp;·&nbsp; [Settings](#-settings) &nbsp;·&nbsp; [Troubleshooting](#-troubleshooting) &nbsp;·&nbsp; [فارسی](README.fa.md)
 
-Double-click **`Install.bat`**. It copies the app to
-`%LOCALAPPDATA%\Programs\FocusLock`, adds a Start-menu entry and a desktop
-shortcut, and registers Focus Lock in Settings → Apps so it can be uninstalled
-like any other program. No admin rights required.
+</div>
 
-To remove it: Settings → Apps → Focus Lock → Uninstall, or run `Uninstall.bat`.
+---
 
-## How it works
+## ✨ Why this one is different
 
-1. The welcome window opens first. Pick a preset (25/5, 30/5, 45/10, 50/10) or
-   type your own work minutes, short break, long break, number of cycles, and
-   how often the long break should appear.
-2. During work a small card sits in the top-right corner: phase name, countdown,
-   progress bar, and one dot per cycle. Drag it anywhere. The rest of the
-   computer is untouched.
-3. When the break starts, every monitor is covered by a full-screen green page
-   with the countdown. `Win`, `Alt+Tab`, `Alt+F4`, `Ctrl+Esc` and the taskbar
-   are disabled while it is up.
-4. Work resumes automatically, cycle after cycle, until everything is done.
+Most timers politely *suggest* a break. This one enforces it.
 
-## Controls
+| | |
+| --- | --- |
+| 💻 **While you work** | Nothing is blocked. No nagging. Just a small card in the corner that you can drag anywhere. |
+| 🔒 **While you rest** | Every monitor is covered full-screen. `Win`, `Alt+Tab`, `Alt+F4`, `Ctrl+Esc` and the taskbar stop working. |
+| 🪶 **Footprint** | A single `FocusLock.exe`, about **100 KB**. No services, no auto-updater, no telemetry. |
+| 🚫 **Dependencies** | **No Electron. No Node.js. No npm. No internet.** Only what Windows already ships with. |
+| ⚡ **Build time** | About **2 seconds**, fully offline, using the C# compiler already inside Windows. |
+
+---
+
+## 🚀 Quick start
+
+​
+Extract the ZIP   ──►  C:FocusLock
+Double-click      ──►  Build.bat        (~2 seconds)
+Double-click      ──►  FocusLock.exe
+
+> ⚠️ **Extract first.** If you run `Build.bat` from inside the ZIP preview window, Windows unpacks it into a temporary folder and the new `.exe` is thrown away with it.
+
+**Requirement:** .NET Framework 4.x — already part of Windows 10 and 11.
+
+---
+
+## 📦 Install it like a normal app (optional)
+
+Double-click **`Install.bat`** and Focus Lock is:
+
+- copied to `%LOCALAPPDATA%\Programs\FocusLock`
+- added to the **Start menu** and the **desktop**
+- listed in **Settings → Apps**, so it uninstalls like any other program
+
+No admin rights required. To remove it: run `Uninstall.bat`, or Settings → Apps → Focus Lock → Uninstall.
+
+---
+
+## 🖼 What it looks like
+
+**Work — a small card in the top-right corner, drag it anywhere**
+
+​
++--------------------------------------+
+[ll]  [gear]               WORK  o
+24:37
+##############.................
+  o o
++--------------------------------------+
+
+**Break — full screen, on every monitor**
+
+​
++======================================+
+SHORT BREAK
+04:52
+Stand up. Water. Look far.
+type "skip" to end the break
++======================================+
+
+The on-screen text is in Persian; the layout is exactly the one above.
+
+---
+
+## ⌨️ Controls
 
 | Action | How |
 | --- | --- |
-| Pause / resume work | `Alt+Shift+P`, `Space`, or the ⏸ button on the card |
-| Change the times | The ⚙ button on the card |
-| Skip the current break | Type `skip` on the lock screen |
-| Quit completely | Type `unlock` on the lock screen or the card |
+| ⏸ Pause / resume work | `Alt+Shift+P` &nbsp;·&nbsp; `Space` &nbsp;·&nbsp; the ⏸ button |
+| ⚙ Change the times | the ⚙ button on the card |
+| ⏭ Skip the current break | type `skip` on the lock screen |
+| 🚪 Quit completely | type `unlock` on the lock screen or the card |
 
-Breaks cannot be paused on purpose — that is the point of the app.
+> Breaks cannot be paused. That is the whole point of the app.
 
-## Settings file
+---
 
-Your numbers and unlock words are stored in
-`%APPDATA%\FocusLock\settings.ini`:
+## 🔁 How a session runs
 
-```ini
-work=30
-shortBreak=5
-longBreak=20
-cycles=4
-longBreakEvery=4
-unlockWord=unlock
-skipWord=skip
-```
+​
+Welcome screen ──► Work 30m ──► Break 5m [LOCKED] ──► Work 30m ──► Break 5m [LOCKED]
+└──► after 4 blocks ──► Long break 20m [LOCKED] ──► Done
 
-Edit the two words there if you want a different escape phrase.
+Pick a preset — **25/5**, **30/5**, **45/10**, **50/10** — or type your own work minutes, short break, long break, number of cycles, and how often the long break should appear.
 
-## Source layout
+---
 
-```
-src/Settings.cs     saved times, defaults, ini read/write
-src/Session.cs      phases, drift-proof countdown, cycle logic
-src/Native.cs       key blocking + taskbar hide/show (Win32)
-src/Ui.cs           colors, Persian digits, drawing helpers
-src/SetupForm.cs    welcome / settings window
-src/WidgetForm.cs   the small work card
-src/LockForm.cs     the full-screen break page
-src/App.cs          controller, timer, entry point
-```
+## ⚙️ Settings
 
-The UI is in Persian; the code and build scripts are plain ASCII.
+Everything lives in one tiny file: `%APPDATA%\FocusLock\settings.ini`
 
-## Portability
+​
+work=30            ; work minutes
+shortBreak=5       ; short break minutes
+longBreak=20       ; long break minutes
+cycles=4           ; total number of work blocks
+longBreakEvery=4   ; long break after every N blocks
+unlockWord=unlock  ; type this to quit
+skipWord=skip      ; type this to skip a break
 
-The timer logic (`Settings.cs`, `Session.cs`) has no Windows-specific code, so a
-macOS or Linux front-end can be added later without touching it. Only
-`Native.cs`, `LockForm.cs`, `WidgetForm.cs`, and `SetupForm.cs` are
-Windows-specific.
+Change `unlockWord` if `unlock` feels too easy to type.
 
-## License
+---
 
-MIT — see `LICENSE`.
+## 🗂 Project structure
+
+​
+FocusLock/
+├─ Build.bat        compile → FocusLock.exe (also writes build-log.txt)
+├─ Install.bat      install as a normal Windows app
+├─ Uninstall.bat    clean removal
+├─ assets/          icon
+├─ tools/           shortcut helpers (.vbs)
+└─ src/
+├─ Settings.cs   saved times, defaults, ini read/write
+├─ Session.cs    phases, drift-proof countdown, cycle logic
+├─ Native.cs     key blocking + taskbar hide/show (Win32)
+├─ Ui.cs         colors, Persian digits, drawing helpers
+├─ SetupForm.cs  welcome / settings window
+├─ WidgetForm.cs the small work card
+├─ LockForm.cs   the full-screen break page
+└─ App.cs        controller, timer, entry point
+
+---
+
+## 🩺 Troubleshooting
+
+<details>
+<summary><b>FocusLock.exe was not created</b></summary>
+
+1. **Most common cause:** `Build.bat` was run from inside the ZIP. Extract to a real folder such as `C:\FocusLock` first.
+2. Open **`build-log.txt`** next to `Build.bat` — it holds the full compiler output and the exact error.
+3. "compiler not found" → enable *.NET Framework 4.x Advanced Services* in **Turn Windows features on or off**.
+4. Log looks clean but there is no `.exe`? Your antivirus removed it — the app hooks the keyboard to lock breaks. Add the folder to Defender exclusions and build again.
+5. Black window flashes and closes → right-click `Build.bat` → Properties → **Unblock**, or drag it into an open `cmd` window.
+
+</details>
+
+<details>
+<summary><b>Emergency exit</b></summary>
+
+`Ctrl+Alt+Del` can never be blocked by an application. Open Task Manager and end `FocusLock.exe`; your settings stay intact.
+
+</details>
+
+---
+
+## 🌍 Roadmap
+
+- [x] Native Windows build with zero dependencies
+- [x] One-click install / uninstall
+- [ ] Daily statistics (blocks completed)
+- [ ] Start with Windows
+- [ ] macOS and Linux front-ends — the timer core (`Settings.cs`, `Session.cs`) is already platform-free
+
+---
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).
+
+<div align="center">
+
+Made for deep work. 🎧<br>
+<sub><b>Work freely. Rest completely.</b></sub>
+
+</div>
