@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -9,10 +9,13 @@ namespace FocusLock
 	public class WidgetForm : Form
 	{
 		const int HotkeyId = 0x4C31;
+		const int QuitHotkeyId = 0x4C32;
 
 		AppController app;
 		Rectangle pauseHit = new Rectangle(14, 14, 34, 30);
 		Rectangle gearHit = new Rectangle(52, 14, 34, 30);
+		Rectangle stopHit = new Rectangle(90, 14, 34, 30);
+		Rectangle closeHit = new Rectangle(252, 14, 34, 30);
 		bool dragging;
 		Point dragFrom;
 		string typed = "";
@@ -49,18 +52,31 @@ namespace FocusLock
 			base.OnHandleCreated(e);
 			try { Native.RegisterHotKey(Handle, HotkeyId, Native.MOD_ALT | Native.MOD_SHIFT, (uint)Keys.P); }
 			catch { }
+			try { Native.RegisterHotKey(Handle, QuitHotkeyId, Native.MOD_ALT | Native.MOD_SHIFT, (uint)Keys.Q); }
+			catch { }
 		}
 
 		protected override void OnHandleDestroyed(EventArgs e)
 		{
 			try { Native.UnregisterHotKey(Handle, HotkeyId); }
 			catch { }
+			try { Native.UnregisterHotKey(Handle, QuitHotkeyId); }
+			catch { }
 			base.OnHandleDestroyed(e);
 		}
 
 		protected override void WndProc(ref Message m)
 		{
-			if (m.Msg == Native.WM_HOTKEY && m.WParam.ToInt32() == HotkeyId) app.TogglePause();
+			if (m.Msg == Native.WM_HOTKEY)
+			{
+				int id = m.WParam.ToInt32();
+				if (id == HotkeyId) app.TogglePause();
+				else if (id == QuitHotkeyId)
+				{
+					app.Quit();
+					return;
+				}
+			}
 			base.WndProc(ref m);
 		}
 
@@ -91,7 +107,7 @@ namespace FocusLock
 
 			string title = session.PhaseTitle;
 			if (session.Paused) title = "متوقف";
-			Draw.Text(g, title, Theme.F(11, FontStyle.Bold), tone, new Rectangle(96, 12, 190, 34), true);
+			Draw.Text(g, title, Theme.F(11, FontStyle.Bold), tone, new Rectangle(126, 12, 122, 34), true);
 
 			Color clockColor = Theme.Ink;
 			if (session.Paused) clockColor = Theme.Muted;
@@ -103,6 +119,8 @@ namespace FocusLock
 			if (!session.CanPause) glyphColor = Theme.Muted;
 			Draw.Text(g, glyph, Theme.F(13), glyphColor, pauseHit, false);
 			Draw.Text(g, "⚙", Theme.F(13), Theme.Muted, gearHit, false);
+			Draw.Text(g, "⏹", Theme.F(13), Theme.Muted, stopHit, false);
+			Draw.Text(g, "✕", Theme.F(13), Theme.Muted, closeHit, false);
 
 			Draw.Bar(g, new Rectangle(24, 122, 252, 6), session.Progress, Theme.SurfaceLight, tone);
 
@@ -130,6 +148,16 @@ namespace FocusLock
 				app.OpenSetup();
 				return;
 			}
+			if (stopHit.Contains(e.Location))
+			{
+				app.StopSession();
+				return;
+			}
+			if (closeHit.Contains(e.Location))
+			{
+				app.Quit();
+				return;
+			}
 			dragging = true;
 			dragFrom = e.Location;
 		}
@@ -154,6 +182,11 @@ namespace FocusLock
 			{
 				app.TogglePause();
 				Invalidate();
+				return;
+			}
+			if (e.KeyCode == Keys.Escape)
+			{
+				app.Quit();
 			}
 		}
 

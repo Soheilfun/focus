@@ -1,4 +1,4 @@
 Focus Lock build log
-folder: G:\music for f\yt\FocusLock (9)\FocusLock\
+folder: F:\code\focus\
 compiler: C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319\csc.exe
 --- attempt 1: with icon ---

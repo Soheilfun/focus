@@ -22,7 +22,7 @@ copy /y "Uninstall.bat" "%TARGET%\Uninstall.bat" >nul
 cscript //nologo "tools\make-shortcuts.vbs" "%TARGET%\FocusLock.exe"
 
 reg add "%KEY%" /v DisplayName /t REG_SZ /d "Focus Lock" /f >nul
-reg add "%KEY%" /v DisplayVersion /t REG_SZ /d "3.0.0" /f >nul
+reg add "%KEY%" /v DisplayVersion /t REG_SZ /d "3.1.0" /f >nul
 reg add "%KEY%" /v Publisher /t REG_SZ /d "soheil" /f >nul
 reg add "%KEY%" /v DisplayIcon /t REG_SZ /d "%TARGET%\FocusLock.exe" /f >nul
 reg add "%KEY%" /v InstallLocation /t REG_SZ /d "%TARGET%" /f >nul

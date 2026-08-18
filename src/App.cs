@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Media;
 using System.Threading;
@@ -155,7 +155,42 @@ namespace FocusLock
 		{
 			if (closing || !session.CanPause) return;
 			session.TogglePause();
+			Repaint();
+		}
+
+		void Repaint()
+		{
 			if (widget != null && !widget.IsDisposed) widget.Invalidate();
+			for (int i = 0; i < locks.Count; i++)
+			{
+				if (!locks[i].IsDisposed) locks[i].Invalidate();
+			}
+		}
+
+		// پایان دادن به جلسهٔ فعلی و برگشت به صفحهٔ خوش‌آمد
+		public void StopSession()
+		{
+			if (closing) return;
+			if (timer != null) timer.Stop();
+			guard.Active = false;
+			CloseLocks();
+			ShowTaskbar();
+			if (widget != null && !widget.IsDisposed) widget.Hide();
+			SetupForm form = new SetupForm(session.Config);
+			DialogResult answer = form.ShowDialog();
+			Settings chosen = form.Result;
+			form.Dispose();
+			if (answer != DialogResult.OK)
+			{
+				Quit();
+				return;
+			}
+			chosen.Save();
+			session = NewSession(chosen);
+			session.Begin();
+			phaseDirty = false;
+			ApplyPhase();
+			if (timer != null) timer.Start();
 		}
 
 		public void SkipBreak()

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace FocusLock
 {
@@ -35,9 +35,10 @@ namespace FocusLock
 			get { return Current == Phase.ShortBreak || Current == Phase.LongBreak; }
 		}
 
+		// حالا در زمان استراحت هم می‌شود تایمر را متوقف کرد
 		public bool CanPause
 		{
-			get { return Current == Phase.Work; }
+			get { return Current != Phase.Done; }
 		}
 
 		public string PhaseTitle

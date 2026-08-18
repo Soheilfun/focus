@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -12,6 +12,9 @@ namespace FocusLock
 		bool main;
 		bool allowClose;
 		string typed = "";
+		Rectangle pauseBtn = Rectangle.Empty;
+		Rectangle skipBtn = Rectangle.Empty;
+		Rectangle exitBtn = Rectangle.Empty;
 
 		public LockForm(AppController controller, Screen screen, bool isMain)
 		{
@@ -90,15 +93,20 @@ namespace FocusLock
 			int centerX = full.Width / 2;
 			int centerY = full.Height / 2;
 
+			string title = session.PhaseTitle;
+			if (session.Paused) title = title + " (متوقف)";
+			Color clockColor = Theme.Ink;
+			if (session.Paused) clockColor = Theme.RestLight;
+
 			if (!main)
 			{
-				Draw.Text(g, session.PhaseTitle, Theme.F(14, FontStyle.Bold), Theme.RestTone, new Rectangle(0, centerY - 90, full.Width, 40), true);
-				Draw.Text(g, Fa.Clock(session.RemainingWhole), Theme.F(54, FontStyle.Bold), Theme.Ink, new Rectangle(0, centerY - 45, full.Width, 100), false);
+				Draw.Text(g, title, Theme.F(14, FontStyle.Bold), Theme.RestTone, new Rectangle(0, centerY - 90, full.Width, 40), true);
+				Draw.Text(g, Fa.Clock(session.RemainingWhole), Theme.F(54, FontStyle.Bold), clockColor, new Rectangle(0, centerY - 45, full.Width, 100), false);
 				return;
 			}
 
-			Draw.Text(g, session.PhaseTitle, Theme.F(19, FontStyle.Bold), Theme.RestTone, new Rectangle(0, centerY - 210, full.Width, 50), true);
-			Draw.Text(g, Fa.Clock(session.RemainingWhole), Theme.F(86, FontStyle.Bold), Theme.Ink, new Rectangle(0, centerY - 150, full.Width, 190), false);
+			Draw.Text(g, title, Theme.F(19, FontStyle.Bold), Theme.RestTone, new Rectangle(0, centerY - 210, full.Width, 50), true);
+			Draw.Text(g, Fa.Clock(session.RemainingWhole), Theme.F(86, FontStyle.Bold), clockColor, new Rectangle(0, centerY - 150, full.Width, 190), false);
 
 			int barWidth = 440;
 			if (barWidth > full.Width - 120) barWidth = full.Width - 120;
@@ -112,11 +120,79 @@ namespace FocusLock
 				Draw.Text(g, text, Theme.F(11), Theme.RestLight, new Rectangle(0, centerY + 96, full.Width, 28), true);
 			}
 
+			int buttonWidth = 200;
+			int buttonHeight = 48;
+			int gap = 16;
+			int rowWidth = buttonWidth * 3 + gap * 2;
+			if (rowWidth > full.Width - 80)
+			{
+				buttonWidth = (full.Width - 80 - gap * 2) / 3;
+				if (buttonWidth < 90) buttonWidth = 90;
+				rowWidth = buttonWidth * 3 + gap * 2;
+			}
+			int rowLeft = centerX - rowWidth / 2;
+			int rowTop = centerY + 152;
+			pauseBtn = new Rectangle(rowLeft, rowTop, buttonWidth, buttonHeight);
+			skipBtn = new Rectangle(rowLeft + buttonWidth + gap, rowTop, buttonWidth, buttonHeight);
+			exitBtn = new Rectangle(rowLeft + (buttonWidth + gap) * 2, rowTop, buttonWidth, buttonHeight);
+
+			string pauseLabel = "⏸  توقف تایمر";
+			if (session.Paused) pauseLabel = "▶  ادامهٔ تایمر";
+			Pill(g, pauseBtn, pauseLabel, Theme.Ink);
+			Pill(g, skipBtn, "⏭  رد کردن استراحت", Theme.RestLight);
+			Pill(g, exitBtn, "✕  بستن برنامه", Theme.Ink);
+
 			Settings config = session.Config;
-			string hint;
-			if (config.SkipWord.Length > 0) hint = "برای رد کردن این استراحت کلمهٔ " + config.SkipWord + " و برای بستن برنامه کلمهٔ " + config.UnlockWord + " را تایپ کن";
-			else hint = "برای بستن برنامه کلمهٔ " + config.UnlockWord + " را تایپ کن";
-			Draw.Text(g, hint, Theme.F(11), Theme.Muted, new Rectangle(40, centerY + 150, full.Width - 80, 60), true);
+			string hint = "کلید Space توقف و ادامه · کلید Esc بستن برنامه";
+			if (config.SkipWord.Length > 0) hint = hint + " · تایپ " + config.SkipWord + " رد کردن استراحت";
+			Draw.Text(g, hint, Theme.F(10.5f), Theme.Muted, new Rectangle(40, rowTop + buttonHeight + 18, full.Width - 80, 40), true);
+		}
+
+		void Pill(Graphics g, Rectangle area, string label, Color color)
+		{
+			Draw.Fill(g, area, 14, Color.FromArgb(40, 255, 255, 255));
+			using (Pen edge = new Pen(Color.FromArgb(80, 255, 255, 255)))
+			using (GraphicsPath shape = Draw.Round(new Rectangle(area.X, area.Y, area.Width - 1, area.Height - 1), 14))
+			{
+				g.DrawPath(edge, shape);
+			}
+			Draw.Text(g, label, Theme.F(11, FontStyle.Bold), color, area, true);
+		}
+
+		protected override void OnMouseDown(MouseEventArgs e)
+		{
+			base.OnMouseDown(e);
+			if (!main) return;
+			if (pauseBtn.Contains(e.Location))
+			{
+				app.TogglePause();
+				Invalidate();
+				return;
+			}
+			if (skipBtn.Contains(e.Location))
+			{
+				app.SkipBreak();
+				return;
+			}
+			if (exitBtn.Contains(e.Location))
+			{
+				app.Quit();
+			}
+		}
+
+		protected override void OnKeyDown(KeyEventArgs e)
+		{
+			base.OnKeyDown(e);
+			if (e.KeyCode == Keys.Space)
+			{
+				app.TogglePause();
+				Invalidate();
+				return;
+			}
+			if (e.KeyCode == Keys.Escape)
+			{
+				app.Quit();
+			}
 		}
 
 		protected override void OnKeyPress(KeyPressEventArgs e)
